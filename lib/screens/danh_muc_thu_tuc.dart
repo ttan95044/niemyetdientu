@@ -20,12 +20,15 @@ class _DanhMucThuTucPageState extends State<DanhMucThuTucPage> {
 
   Future<List<CategoryModel>>? _futureCategories;
 
-  int _companyId = 1;
+  int _companyId = 8;
 
   final Map<int, String> _companies = {
-    1: "Cờ đỏ",
     4: "Châu Thành - Cần Thơ",
     5: "Phú Tân",
+    6: "Phụng Hiệp",
+    7: "Đông Phước",
+    8: "Cờ Đỏ",
+    9: "Ô Môn",
   };
 
   @override
@@ -45,7 +48,7 @@ class _DanhMucThuTucPageState extends State<DanhMucThuTucPage> {
     final savedCompanyId = prefs.getInt('company_id');
 
     if (savedCompanyId == null) {
-      _companyId = 1;
+      _companyId = 8;
 
       if (mounted) {
         await _showCompanyDialog();
