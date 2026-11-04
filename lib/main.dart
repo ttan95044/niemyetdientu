@@ -40,6 +40,37 @@ class MyApp extends StatelessWidget {
 
         theme: ThemeData(primarySwatch: Colors.deepPurple),
 
+        builder: (context, child) {
+          final isTV = MediaQuery.of(context).size.width >= 1200;
+
+          return SafeArea(
+            child: Column(
+              children: [
+                Material(
+                  color: Theme.of(context).colorScheme.primary,
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: isTV ? 85 : 70,
+                    child: Center(
+                      child: Text(
+                        'Hệ Thống Niêm Yết Điện Tử',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: isTV ? 48 : 40,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(child: child ?? const SizedBox.shrink()),
+              ],
+            ),
+          );
+        },
+
         home: const DanhMucThuTucPage(),
       ),
     );

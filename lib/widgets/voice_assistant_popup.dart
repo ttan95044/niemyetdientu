@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:niemyetdientu/model/category_model.dart';
 import 'package:niemyetdientu/model/chatbot_result.dart';
-import 'package:niemyetdientu/screens/sub_category_screen.dart';
+import 'package:niemyetdientu/model/procedure_model.dart';
+import 'package:niemyetdientu/screens/detail_screen.dart';
 import 'package:niemyetdientu/service/category_service.dart';
 import 'package:niemyetdientu/service/chatbot_service.dart';
+import 'package:niemyetdientu/service/procedure_service.dart';
 import 'package:niemyetdientu/service/native_voice_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -25,6 +27,8 @@ class _VoiceAssistantPopupState extends State<VoiceAssistantPopup> {
   bool _isLoading = false;
 
   bool _isListening = false;
+
+  bool _isOpeningDetail = false;
 
   @override
   void initState() {
@@ -120,6 +124,8 @@ class _VoiceAssistantPopupState extends State<VoiceAssistantPopup> {
               sender: "ai",
               text: _buildMarkdown(result),
               field: result.fieldName,
+              procedureName: result.name,
+              decision: result.decision,
             ),
           );
         }
@@ -156,6 +162,86 @@ class _VoiceAssistantPopupState extends State<VoiceAssistantPopup> {
     }
   }
 
+  Future<void> _openProcedureDetail(_ChatMessage message) async {
+    if (_isOpeningDetail) return;
+
+    final category = findCategoryByField(message.field ?? "", categories);
+    if (category == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Không tìm thấy lĩnh vực")));
+      return;
+    }
+
+    setState(() {
+      _isOpeningDetail = true;
+    });
+
+    try {
+      final procedures = await ProcedureService.fetchProceduresByFieldCode(
+        category.code,
+      );
+      final procedure = _findProcedure(procedures, message);
+
+      if (!mounted) return;
+
+      if (procedure == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Không tìm thấy thủ tục phù hợp")),
+        );
+        return;
+      }
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => DetailScreen(code: procedure.code)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Lỗi tải thủ tục: $e")));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isOpeningDetail = false;
+        });
+      }
+    }
+  }
+
+  ProcedureModel? _findProcedure(
+    List<ProcedureModel> procedures,
+    _ChatMessage message,
+  ) {
+    String normalize(String value) => value.trim().toLowerCase();
+
+    final name = normalize(message.procedureName ?? "");
+    final decision = normalize(message.decision ?? "");
+    final nameMatches = procedures
+        .where((procedure) => normalize(procedure.name) == name)
+        .toList();
+
+    if (nameMatches.length == 1) return nameMatches.first;
+    if (nameMatches.length > 1 && decision.isNotEmpty) {
+      for (final procedure in nameMatches) {
+        if (normalize(procedure.decisionNumber ?? "") == decision) {
+          return procedure;
+        }
+      }
+    }
+
+    if (decision.isNotEmpty) {
+      for (final procedure in procedures) {
+        if (normalize(procedure.decisionNumber ?? "") == decision) {
+          return procedure;
+        }
+      }
+    }
+
+    return null;
+  }
+
   Widget _buildMessageWithClickableField(_ChatMessage message, bool isUser) {
     final lines = message.text.split("\n");
 
@@ -172,25 +258,11 @@ class _VoiceAssistantPopupState extends State<VoiceAssistantPopup> {
                 style: TextStyle(color: isUser ? Colors.white : Colors.black87),
               ),
               GestureDetector(
-                onTap: () {
-                  final category = findCategoryByField(field, categories);
-
-                  if (category == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Không tìm thấy lĩnh vực")),
-                    );
-                    return;
-                  }
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => SubCategoryScreen(category: category),
-                    ),
-                  );
-                },
+                onTap: _isOpeningDetail
+                    ? null
+                    : () => _openProcedureDetail(message),
                 child: Text(
-                  field,
+                  "$field (Click để xem chi tiết)",
                   style: const TextStyle(
                     color: Colors.blue,
                     decoration: TextDecoration.underline,
@@ -362,6 +434,14 @@ class _ChatMessage {
   final String sender;
   final String text;
   final String? field;
+  final String? procedureName;
+  final String? decision;
 
-  const _ChatMessage({required this.sender, required this.text, this.field});
+  const _ChatMessage({
+    required this.sender,
+    required this.text,
+    this.field,
+    this.procedureName,
+    this.decision,
+  });
 }

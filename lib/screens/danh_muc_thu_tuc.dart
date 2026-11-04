@@ -29,6 +29,7 @@ class _DanhMucThuTucPageState extends State<DanhMucThuTucPage> {
     7: "Đông Phước",
     8: "Cờ Đỏ",
     9: "Ô Môn",
+    10: "Long Phú 1",
   };
 
   @override
