@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:niemyetdientu/model/procedure_detail_response.dart';
 import 'package:niemyetdientu/model/procedure_model.dart';
 import 'package:niemyetdientu/service/base.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProcedureService {
   /// 🌐 Base API
@@ -14,15 +15,23 @@ class ProcedureService {
     'Content-Type': 'application/json',
   };
 
+  static Future<int> _getCompanyId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt('company_id') ?? 8;
+  }
+
   /// 🧠 Lấy danh sách **thủ tục con** theo field_code
   static Future<List<ProcedureModel>> fetchProceduresByFieldCode(
     String fieldCode,
   ) async {
-    final url = Uri.parse('$_baseUrl/procedures/$fieldCode');
-
     try {
-      final response = await http.get(url, headers: _headers);
+      final companyId = await _getCompanyId();
+      final url = Uri.parse(
+        '$_baseUrl/procedures/$fieldCode',
+      ).replace(queryParameters: {'company_id': '$companyId'});
 
+      final response = await http.get(url, headers: _headers);
+      print('API URL: $url');
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
         return data.map((e) => ProcedureModel.fromJson(e)).toList();
@@ -38,11 +47,13 @@ class ProcedureService {
   static Future<ProcedureDetailResponse?> fetchProcedureDetail(
     String code,
   ) async {
-    final url = Uri.parse('$_baseUrl/procedure/$code');
-
     try {
+      final companyId = await _getCompanyId();
+      final url = Uri.parse(
+        '$_baseUrl/procedure/$code',
+      ).replace(queryParameters: {'company_id': '$companyId'});
       final response = await http.get(url, headers: _headers);
-
+      print('API URL: $url');
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = jsonDecode(response.body);
 

@@ -26,7 +26,10 @@ class _DetailScreenState extends State<DetailScreen> {
   final PageController _pageController = PageController();
   bool isLoading = true;
 
-  ProcedureDetail get detail => response!.variants[currentPage];
+  ProcedureDetail get detail =>
+      response!.variants[uniqueVariantIndexes[currentPage]];
+
+  List<int> uniqueVariantIndexes = [];
 
   @override
   void initState() {
@@ -37,15 +40,41 @@ class _DetailScreenState extends State<DetailScreen> {
   Future<void> _loadDetail() async {
     try {
       final result = await ProcedureService.fetchProcedureDetail(widget.code);
+
+      if (result == null) {
+        setState(() => isLoading = false);
+        return;
+      }
+
+      final indexes = <int>[];
+
+      if (result.variantCodes.isEmpty) {
+        // Không có variant_codes: chỉ hiển thị trường hợp đầu tiên
+        if (result.variants.isNotEmpty) {
+          indexes.add(0);
+        }
+      } else {
+        // Có variant_codes: lọc trùng, giữ lần xuất hiện đầu tiên
+        final seen = <String>{};
+
+        for (int i = 0; i < result.variantCodes.length; i++) {
+          final code = result.variantCodes[i].trim();
+
+          if (i < result.variants.length && code.isNotEmpty && seen.add(code)) {
+            indexes.add(i);
+          }
+        }
+      }
+
       setState(() {
         response = result;
+        uniqueVariantIndexes = indexes;
+        currentPage = 0;
         isLoading = false;
       });
     } catch (e) {
       setState(() => isLoading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      debugPrint('Lỗi tải thủ tục: $e');
     }
   }
 
@@ -65,7 +94,9 @@ class _DetailScreenState extends State<DetailScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    if (response == null || response!.variants.isEmpty) {
+    if (response == null ||
+        response!.variants.isEmpty ||
+        uniqueVariantIndexes.isEmpty) {
       return const Scaffold(
         body: Center(child: Text('Không tìm thấy dữ liệu')),
       );
@@ -82,7 +113,7 @@ class _DetailScreenState extends State<DetailScreen> {
       ),
       body: Column(
         children: [
-          if (response!.count > 1)
+          if (uniqueVariantIndexes.length > 1)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -91,9 +122,8 @@ class _DetailScreenState extends State<DetailScreen> {
                   alignment: WrapAlignment.center,
                   spacing: isTV ? 12 : 6,
                   runSpacing: isTV ? 12 : 6,
-                  children: List.generate(response!.variantCodes.length, (
-                    index,
-                  ) {
+                  children: List.generate(uniqueVariantIndexes.length, (index) {
+                    final originalIndex = uniqueVariantIndexes[index];
                     final selected = index == currentPage;
 
                     return ChoiceChip(
@@ -103,7 +133,12 @@ class _DetailScreenState extends State<DetailScreen> {
                           vertical: isTV ? 12 : 6,
                         ),
                         child: Text(
-                          response!.variantCodes[index],
+                          originalIndex < response!.variantCodes.length &&
+                                  response!.variantCodes[originalIndex]
+                                      .trim()
+                                      .isNotEmpty
+                              ? response!.variantCodes[originalIndex]
+                              : 'Trường hợp ${index + 1}',
                           style: TextStyle(
                             fontSize: isTV ? 28 : 16,
                             fontWeight: FontWeight.bold,
@@ -127,14 +162,14 @@ class _DetailScreenState extends State<DetailScreen> {
           Expanded(
             child: PageView.builder(
               controller: _pageController,
-              itemCount: response!.variants.length,
+              itemCount: uniqueVariantIndexes.length,
               onPageChanged: (index) {
                 setState(() {
                   currentPage = index;
                 });
               },
               itemBuilder: (context, index) {
-                final detail = response!.variants[index];
+                final detail = response!.variants[uniqueVariantIndexes[index]];
 
                 return SingleChildScrollView(
                   padding: const EdgeInsets.all(20),
