@@ -22,37 +22,10 @@ class CategoryService {
         final id = item['id'] as int;
         final model = CategoryModel.fromJson(item);
 
-        return model.copyWith(icon: _getIconById(id), color: _getColorById(id));
+        return model.copyWith(color: _getColorById(id));
       }).toList();
     } else {
       throw Exception('Lỗi tải danh mục: ${response.statusCode}');
-    }
-  }
-
-  static String _getIconById(int id) {
-    switch (id) {
-      case 1:
-        return "assets/icons/tuphap.svg";
-      case 2:
-        return "assets/icons/card.svg";
-      case 3:
-        return "assets/icons/xaydung.svg";
-      case 4:
-        return "assets/icons/laodong.svg";
-      case 5:
-        return "assets/icons/yte.svg";
-      case 6:
-        return "assets/icons/nongnghiep.svg";
-      case 7:
-        return "assets/icons/vanhoa.svg";
-      case 8:
-        return "assets/icons/thuongmai.svg";
-      case 9:
-        return "assets/icons/tochuc.svg";
-      case 10:
-        return "assets/icons/anninh.svg";
-      default:
-        return "assets/icons/default.svg";
     }
   }
 

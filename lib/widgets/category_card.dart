@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:niemyetdientu/model/category_model.dart';
+import 'package:niemyetdientu/service/category_visit_service.dart';
 import 'package:niemyetdientu/screens/sub_category_screen.dart';
 
 class CategoryCard extends StatefulWidget {
@@ -71,6 +72,17 @@ class _CategoryCardState extends State<CategoryCard> {
           await _playClickSound();
           widget.onTap?.call();
 
+          try {
+            await CategoryVisitService.increment(widget.category.code);
+          } catch (error) {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Không thể lưu lượt xem: $error')),
+            );
+            return;
+          }
+
+          if (!context.mounted) return;
           Navigator.push(
             context,
             MaterialPageRoute(

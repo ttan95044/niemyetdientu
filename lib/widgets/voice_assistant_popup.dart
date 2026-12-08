@@ -257,16 +257,18 @@ class _VoiceAssistantPopupState extends State<VoiceAssistantPopup> {
                 "• Lĩnh vực: ",
                 style: TextStyle(color: isUser ? Colors.white : Colors.black87),
               ),
-              GestureDetector(
-                onTap: _isOpeningDetail
-                    ? null
-                    : () => _openProcedureDetail(message),
-                child: Text(
-                  "$field (Click để xem chi tiết)",
-                  style: const TextStyle(
-                    color: Colors.blue,
-                    decoration: TextDecoration.underline,
-                    fontWeight: FontWeight.w600,
+              Expanded(
+                child: GestureDetector(
+                  onTap: _isOpeningDetail
+                      ? null
+                      : () => _openProcedureDetail(message),
+                  child: Text(
+                    "$field (Click để xem chi tiết)",
+                    style: const TextStyle(
+                      color: Colors.blue,
+                      decoration: TextDecoration.underline,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
