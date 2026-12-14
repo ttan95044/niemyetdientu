@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:niemyetdientu/screens/danh_muc_thu_tuc.dart';
+import 'package:niemyetdientu/service/page_audio_controller.dart';
 import 'package:niemyetdientu/utils/idle_manager.dart';
 
 /// ✅ Bypass SSL cho server nội bộ/self-signed
@@ -36,6 +37,7 @@ class MyApp extends StatelessWidget {
 
       child: MaterialApp(
         navigatorKey: IdleManager.navigatorKey,
+        navigatorObservers: [pageAudioRouteObserver],
         debugShowCheckedModeBanner: false,
 
         theme: ThemeData(primarySwatch: Colors.deepPurple),

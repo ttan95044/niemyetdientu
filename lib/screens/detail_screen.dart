@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:niemyetdientu/model/procedure_detail.dart';
 import 'package:niemyetdientu/model/procedure_detail_response.dart';
 import 'package:niemyetdientu/screens/pdf_viewer_screen.dart';
+import 'package:niemyetdientu/service/page_audio_controller.dart';
 import 'package:niemyetdientu/service/procedure_service.dart';
 import 'package:niemyetdientu/service/template_service.dart';
 import 'package:niemyetdientu/utils/file_helper.dart';
@@ -21,6 +22,9 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
+  final PageAudioController _pageAudio = PageAudioController(
+    'sounds/hdsdm3.mp3',
+  );
   ProcedureDetailResponse? response;
   int currentPage = 0;
   final PageController _pageController = PageController();
@@ -35,6 +39,19 @@ class _DetailScreenState extends State<DetailScreen> {
   void initState() {
     super.initState();
     _loadDetail();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pageAudio.attach(context);
+  }
+
+  @override
+  void dispose() {
+    _pageAudio.dispose();
+    _pageController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadDetail() async {

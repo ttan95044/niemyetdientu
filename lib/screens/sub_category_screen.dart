@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:niemyetdientu/model/category_model.dart';
 import 'package:niemyetdientu/model/procedure_model.dart';
 import 'package:niemyetdientu/screens/detail_screen.dart';
+import 'package:niemyetdientu/service/page_audio_controller.dart';
 import 'package:niemyetdientu/service/procedure_service.dart';
 import 'package:niemyetdientu/widgets/voice_assistant_popup.dart';
 
@@ -16,6 +17,9 @@ class SubCategoryScreen extends StatefulWidget {
 }
 
 class _SubCategoryScreenState extends State<SubCategoryScreen> {
+  final PageAudioController _pageAudio = PageAudioController(
+    'sounds/hdsdm2.mp3',
+  );
   final TextEditingController _searchController = TextEditingController();
   String _query = "";
   bool _isLoading = true;
@@ -25,6 +29,19 @@ class _SubCategoryScreenState extends State<SubCategoryScreen> {
   void initState() {
     super.initState();
     loadProcedures();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pageAudio.attach(context);
+  }
+
+  @override
+  void dispose() {
+    _pageAudio.dispose();
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> loadProcedures() async {

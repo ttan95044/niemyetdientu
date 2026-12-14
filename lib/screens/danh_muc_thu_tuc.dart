@@ -4,6 +4,7 @@ import 'package:niemyetdientu/model/category_model.dart';
 import 'package:niemyetdientu/model/procedure_model.dart';
 import 'package:niemyetdientu/service/category_service.dart';
 import 'package:niemyetdientu/service/category_visit_service.dart';
+import 'package:niemyetdientu/service/page_audio_controller.dart';
 import 'package:niemyetdientu/service/procedure_service.dart';
 import 'package:niemyetdientu/screens/detail_screen.dart';
 import 'package:niemyetdientu/utils/idle_manager.dart';
@@ -19,6 +20,9 @@ class DanhMucThuTucPage extends StatefulWidget {
 }
 
 class _DanhMucThuTucPageState extends State<DanhMucThuTucPage> {
+  final PageAudioController _pageAudio = PageAudioController(
+    'sounds/hdsdm1.mp3',
+  );
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _allProceduresController =
       TextEditingController();
@@ -57,7 +61,14 @@ class _DanhMucThuTucPageState extends State<DanhMucThuTucPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pageAudio.attach(context);
+  }
+
+  @override
   void dispose() {
+    _pageAudio.dispose();
     _searchController.dispose();
     _allProceduresController.dispose();
     super.dispose();
